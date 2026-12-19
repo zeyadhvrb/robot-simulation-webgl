@@ -68,12 +68,9 @@ const CONFIG = {
   },
 
   // --------------------------------------------------------------------------
-  // TEAM NAMES  -  put your five real names in this array, and nothing else.
-  // The Team button on the page reads this array and lists it on screen.
+  // AUTHOR  -  the name the About button shows on the page.
   // --------------------------------------------------------------------------
-  team: [
-    'Zeyad Anwer Harb'
-  ],
+  author: 'Zeyad Anwer Harb',
 
   // the dance: the song is bundled in the project, and the routine is timed to
   // its beat. 109 BPM was measured from the track itself.
@@ -85,7 +82,7 @@ const CONFIG = {
   // what the robot says when you press Speak. The voice comes from the browser
   // itself, so there is no audio file and it works with no internet.
   speech: {
-    text:  'Hello! I am the robot of Team Alpha. I am built from parts, and every joint moves the parts below it.',
+    text:  'Hello! I am built from parts, and every joint moves the parts below it.',
     lang:  'en-US',
     rate:  0.95,
     pitch: 0.85
@@ -1479,7 +1476,7 @@ const MOVE_CODES = ['KeyW', 'KeyA', 'KeyS', 'KeyD',
 window.addEventListener('keydown', (e) => {
   if (e.code === 'KeyR') { resetScene(); return; }
   if (e.code === 'KeyT') { startLaser(); return; }      // hold T: the beams stay on
-  if (e.code === 'KeyY') { toggleTeamCard(); return; }
+  if (e.code === 'KeyY') { toggleAboutCard(); return; }
   if (e.code === 'Digit1') { toggleShow('dance'); return; }
   if (e.code === 'Digit2') { toggleShow('sing'); return; }
   if (MOVE_CODES.includes(e.code)) {
@@ -2508,40 +2505,36 @@ function updateShow(dt) {
   if (show.time > track.length + 0.20) stopShow();
 }
 /* ============================================================================
-   17. TEAM PANEL  -  what the Team button shows
-   The names are read from CONFIG.team at the top of this file.
+   17. ABOUT CARD  -  what the About button shows
+   The name comes from CONFIG.author at the top of this file.
    ============================================================================ */
-const teamButton = document.getElementById('team');
-const teamCard   = document.getElementById('teamcard');
-const teamList   = document.getElementById('team-list');
-const teamCount  = document.getElementById('team-count');
+const aboutButton = document.getElementById('about');
+const aboutCard   = document.getElementById('aboutcard');
+const aboutList   = document.getElementById('about-list');
 
-function buildTeamCard() {
-  teamList.innerHTML = '';                        // empty the list, then fill it again
-  CONFIG.team.forEach((name, i) => {
-    const li   = document.createElement('li');
-    const num  = document.createElement('span');
-    const text = document.createElement('span');
-    num.className = 'num';
-    num.textContent = String(i + 1);
-    text.className = 'name';
-    text.textContent = name;                      // textContent, so a name can never inject HTML
-    li.appendChild(num);
-    li.appendChild(text);
-    teamList.appendChild(li);
-  });
-  teamCount.textContent = CONFIG.team.length + (CONFIG.team.length === 1 ? ' member' : ' members');
+function buildAboutCard() {
+  aboutList.innerHTML = '';                       // empty the list, then fill it again
+  const li   = document.createElement('li');
+  const num  = document.createElement('span');
+  const text = document.createElement('span');
+  num.className = 'num';
+  num.textContent = '1';
+  text.className = 'name';
+  text.textContent = CONFIG.author;               // textContent, so a name can never inject HTML
+  li.appendChild(num);
+  li.appendChild(text);
+  aboutList.appendChild(li);
 }
 
-function toggleTeamCard(force) {
-  const show = (force === undefined) ? !teamCard.classList.contains('show') : force;
-  teamCard.classList.toggle('show', show);
-  teamButton.classList.toggle('on', show);
+function toggleAboutCard(force) {
+  const show = (force === undefined) ? !aboutCard.classList.contains('show') : force;
+  aboutCard.classList.toggle('show', show);
+  aboutButton.classList.toggle('on', show);
 }
 
-teamButton.addEventListener('click', () => toggleTeamCard());
-window.addEventListener('keydown', (e) => { if (e.code === 'Escape') toggleTeamCard(false); });
-buildTeamCard();
+aboutButton.addEventListener('click', () => toggleAboutCard());
+window.addEventListener('keydown', (e) => { if (e.code === 'Escape') toggleAboutCard(false); });
+buildAboutCard();
 
 
 /* ============================================================================

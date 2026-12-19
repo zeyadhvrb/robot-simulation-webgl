@@ -150,18 +150,18 @@
     animation: glow 0.9s ease-in-out infinite;
   }
 
-  #team{
+  #about{
     color:#dbe6f2;
     background:rgba(24,31,41,.82);
     border:1px solid rgba(255,255,255,.14);
     box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.06);
   }
-  #team:hover{ transform:translateY(-1px); background:rgba(34,44,57,.9); }
-  #team:active{ transform:translateY(1px) scale(.985); }
-  #team.on{ background:rgba(255,122,69,.16); border-color:rgba(255,122,69,.6); color:#ffd0b8; }
+  #about:hover{ transform:translateY(-1px); background:rgba(34,44,57,.9); }
+  #about:active{ transform:translateY(1px) scale(.985); }
+  #about.on{ background:rgba(255,122,69,.16); border-color:rgba(255,122,69,.6); color:#ffd0b8; }
 
-  /* ---------- the team card ----------------------------------------------- */
-  #teamcard{
+  /* ---------- the about card ----------------------------------------------- */
+  #aboutcard{
     display:none;
     background: rgba(13,17,23,.94);
     top:50%; left:50%; transform:translate(-50%, -50%);
@@ -169,28 +169,28 @@
     padding:20px 22px 18px;
     text-align:center;
   }
-  #teamcard.show{ display:block; animation: pop .16s ease-out; }
+  #aboutcard.show{ display:block; animation: pop .16s ease-out; }
   @keyframes pop{ from{ opacity:0; transform:translate(-50%,-46%) scale(.97); } to{ opacity:1; transform:translate(-50%,-50%) scale(1); } }
-  #teamcard h2{
+  #aboutcard h2{
     margin:0 0 2px; font-size:11px; letter-spacing:.18em; text-transform:uppercase;
     color:var(--dim); font-weight:600;
   }
-  #teamcard .sub{ margin:0 0 14px; font-size:12px; color:#8ea0b3; }
-  #teamcard ul{ list-style:none; margin:0; padding:0; }
-  #teamcard li{
+  #aboutcard .sub{ margin:0 0 14px; font-size:12px; color:#8ea0b3; }
+  #aboutcard ul{ list-style:none; margin:0; padding:0; }
+  #aboutcard li{
     display:flex; align-items:center; gap:10px; justify-content:space-between;
     padding:9px 12px; margin:6px 0; border-radius:9px;
     background:rgba(255,255,255,.045);
     border:1px solid rgba(255,255,255,.07);
     font-size:13.5px; color:#e6eef7; text-align:left;
   }
-  #teamcard li .name{ unicode-bidi: plaintext; }   /* Arabic names line up right, English left */
-  #teamcard li .num{
+  #aboutcard li .name{ unicode-bidi: plaintext; }   /* Arabic names line up right, English left */
+  #aboutcard li .num{
     flex:0 0 auto; width:20px; height:20px; border-radius:50%;
     display:grid; place-items:center; font:600 11px/1 ui-monospace, monospace;
     color:#1a1006; background:var(--accent);
   }
-  #teamcard .hint{ margin:12px 0 0; font-size:11px; color:var(--dim); direction:rtl; }
+  #aboutcard .hint{ margin:12px 0 0; font-size:11px; color:var(--dim); direction:rtl; }
 
   /* a soft vignette over the 3D view: pure decoration, it never blocks a click */
   #vignette{
@@ -224,7 +224,7 @@
       <div class="line"><kbd>T</kbd><span>laser from both eyes (hold)</span></div>
       <div class="line"><kbd>1</kbd><span>she dances</span></div>
       <div class="line"><kbd>2</kbd><span>he sings on the stage</span></div>
-      <div class="line"><kbd>Y</kbd><span>team names</span></div>
+      <div class="line"><kbd>Y</kbd><span>about</span></div>
       <div class="line"><kbd>R</kbd><span>reset character and camera</span></div>
     </div>
   </div>
@@ -255,18 +255,18 @@
       <span class="lbl">Sing</span>
       <kbd>2</kbd>
     </button>
-    <button id="team" class="btn" type="button">
+    <button id="about" class="btn" type="button">
       <span class="ico">&#128101;</span>
-      <span class="lbl">Team</span>
+      <span class="lbl">About</span>
       <kbd>Y</kbd>
     </button>
   </div>
 
-  <!-- the card that the Team button opens -->
-  <div id="teamcard" class="panel">
-    <h2>Our team</h2>
-    <p class="sub" id="team-count">1 member</p>
-    <ul id="team-list"></ul>
+  <!-- the card that the About button opens -->
+  <div id="aboutcard" class="panel">
+    <h2>About</h2>
+    <p class="sub">Three.js, JavaScript</p>
+    <ul id="about-list"></ul>
   </div>
 
   <div id="err">
