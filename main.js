@@ -72,13 +72,7 @@ const CONFIG = {
   // The Team button on the page reads this array and lists it on screen.
   // --------------------------------------------------------------------------
   team: [
-    'Zeyad Anwer Harb',
-    'Zeyad Ahmed Abdel Hamid',
-    'Rawan Thabet Ali',
-    'Rawan Kamel Farrag Abdel Karim',
-    'Zeyad Ahmed Mohamed Hagag',
-    'Ronda Mohamed Gaber',
-    'Rana Ibrahim Mohamed'
+    'Zeyad Anwer Harb'
   ],
 
   // the dance: the song is bundled in the project, and the routine is timed to
@@ -2536,7 +2530,7 @@ function buildTeamCard() {
     li.appendChild(text);
     teamList.appendChild(li);
   });
-  teamCount.textContent = CONFIG.team.length + ' members';
+  teamCount.textContent = CONFIG.team.length + (CONFIG.team.length === 1 ? ' member' : ' members');
 }
 
 function toggleTeamCard(force) {
