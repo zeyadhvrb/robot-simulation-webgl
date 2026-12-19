@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<!--
+  ============================================================================
+  3D ROBOT  -  hierarchical transforms demo
+  Graphics course project  -  Zeyad Harb
+
+  How to run:  double-click this file.  Nothing to install, no internet needed.
+  (three.js is bundled in lib/three.min.js, the robot is in main.js)
+
+  Files:
+    index.html        this page: canvas, buttons, styles
+    main.js           the scene, the robot hierarchy, the walk cycle, the laser, the dance
+    lib/three.min.js  the 3D library (r159)
+    README.md / .pdf  the explanation
+  ============================================================================
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stage Characters - Hierarchical Transforms</title>
+<style>
+  :root{
+    --panel: rgba(14,18,24,.62);
+    --line: rgba(255,255,255,.085);
+    --text: #c9d4e0;
+    --dim:  #7d8b9c;
+    --bright: #eef4fb;
+    --accent: #ff7a45;
+  }
+  *{ box-sizing: border-box; }
+  html, body{ margin:0; height:100%; overflow:hidden; background:#0b0e13; }
+  body{
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+  canvas{ display:block; }
+
+  /* ---------- HUD panels -------------------------------------------------- */
+  .panel{
+    position: fixed; z-index:2;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 12px 14px;
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 34px rgba(0,0,0,.38);
+    user-select: none;
+  }
+
+  #title{ top:18px; left:18px; }
+  #title h1{
+    margin:0; font-size:13px; font-weight:650; letter-spacing:.15em;
+    text-transform:uppercase; color:var(--bright);
+  }
+  #title p{ margin:4px 0 0; font-size:11px; color:var(--dim); letter-spacing:.02em; }
+
+  /* The controls panel starts collapsed at the top of the screen. Clicking the
+     arrow in its header unfolds the list downward; clicking again folds it. */
+  #controls{ top:18px; right:18px; min-width:232px; padding:10px 12px; }
+  #controls .head{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    font-size:10.5px; letter-spacing:.14em; text-transform:uppercase;
+    color:var(--dim); cursor:pointer;
+  }
+  #controls .head b{ font-weight:650; letter-spacing:.14em; }
+  #controls .caret{
+    display:inline-block; transition: transform .18s ease;
+    font-size:11px; color:#aab8c7; transform: rotate(-90deg);
+  }
+  #controls.open .caret{ transform: rotate(0deg); }
+  #controls .body{ display:none; margin-top:8px; }
+  #controls.open .body{ display:block; }
+  #controls .line{ display:flex; align-items:center; gap:8px; font-size:12px; margin:5px 0; }
+  #controls .line span{ color:#aab8c7; }
+  kbd{
+    display:inline-block; min-width:20px; text-align:center; padding:1px 6px;
+    border-radius:5px; background:rgba(255,255,255,.085);
+    border:1px solid rgba(255,255,255,.13);
+    font:600 11px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color:#e7eef7;
+  }
+
+  /* ---------- live readout ------------------------------------------------ */
+  #readout{
+    top:18px; left:18px; min-width:196px;
+    font:12px/1.7 ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  #readout .row{ display:flex; justify-content:space-between; gap:14px; }
+  #readout .k{ color:var(--dim); letter-spacing:.06em; font-size:11px; }
+  #readout .v{ color:#e9f1fa; font-weight:600; font-variant-numeric: tabular-nums; }
+  #readout .arrow{ display:inline-block; transition: transform .06s linear; color:var(--accent); }
+
+  /* ---------- the two action buttons -------------------------------------- */
+  #actions{
+    display:none;      /* the buttons are gone: the keys are listed in the panel */
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%); z-index:3;
+    gap:10px; padding:0; background:none; border:none; box-shadow:none;
+  }
+  .btn{
+    display:flex; align-items:center; gap:9px;
+    padding:11px 18px; border-radius:999px; cursor:pointer;
+    font:600 13px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    transition: transform .08s, box-shadow .18s, background .18s;
+  }
+  .btn .ico{ font-size:15px; line-height:1; }
+  .btn .lbl{ white-space:nowrap; }
+  .btn kbd{ background:rgba(0,0,0,.18); border-color:rgba(0,0,0,.22); color:inherit; opacity:.75; }
+
+  #speak{
+    color:#1a1006;
+    background:linear-gradient(180deg, #ffa571, #ff7a45);
+    border:1px solid rgba(255,190,150,.9);
+    box-shadow:0 10px 26px rgba(255,122,69,.35), inset 0 1px 0 rgba(255,255,255,.35);
+  }
+  #speak:hover{ transform:translateY(-1px); box-shadow:0 14px 30px rgba(255,122,69,.45), inset 0 1px 0 rgba(255,255,255,.35); }
+  #speak:active{ transform:translateY(1px) scale(.985); }
+  #speak.speaking{ animation: glow 0.9s ease-in-out infinite; }
+  @keyframes glow{
+    0%,100%{ box-shadow:0 10px 26px rgba(255,122,69,.35), inset 0 1px 0 rgba(255,255,255,.35); }
+    50%    { box-shadow:0 10px 40px rgba(255,122,69,.95), inset 0 1px 0 rgba(255,255,255,.35); }
+  }
+
+  #dance{
+    color:#f6e8ff;
+    background:linear-gradient(180deg, #7b4bb8, #5b3391);
+    border:1px solid rgba(210,170,255,.75);
+    box-shadow:0 10px 26px rgba(120,70,200,.4), inset 0 1px 0 rgba(255,255,255,.22);
+  }
+  #dance:hover{ transform:translateY(-1px); box-shadow:0 14px 30px rgba(140,80,220,.5), inset 0 1px 0 rgba(255,255,255,.22); }
+  #dance:active{ transform:translateY(1px) scale(.985); }
+  #dance.on{
+    background:linear-gradient(180deg, #ff9ec4, #e2569a);
+    border-color:rgba(255,190,220,.95); color:#2a0b18;
+    animation: glow 0.9s ease-in-out infinite;
+  }
+
+  #sing{
+    color:#eaf2ff;
+    background:linear-gradient(180deg, #3f7fb8, #2b5a86);
+    border:1px solid rgba(150,200,255,.7);
+    box-shadow:0 10px 26px rgba(50,110,180,.4), inset 0 1px 0 rgba(255,255,255,.2);
+  }
+  #sing:hover{ transform:translateY(-1px); }
+  #sing:active{ transform:translateY(1px) scale(.985); }
+  #sing.on{
+    background:linear-gradient(180deg, #9ed0ff, #4f9ade);
+    border-color:rgba(200,230,255,.95); color:#06121e;
+    animation: glow 0.9s ease-in-out infinite;
+  }
+
+  #team{
+    color:#dbe6f2;
+    background:rgba(24,31,41,.82);
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:0 10px 26px rgba(0,0,0,.4), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  #team:hover{ transform:translateY(-1px); background:rgba(34,44,57,.9); }
+  #team:active{ transform:translateY(1px) scale(.985); }
+  #team.on{ background:rgba(255,122,69,.16); border-color:rgba(255,122,69,.6); color:#ffd0b8; }
+
+  /* ---------- the team card ----------------------------------------------- */
+  #teamcard{
+    display:none;
+    background: rgba(13,17,23,.94);
+    top:50%; left:50%; transform:translate(-50%, -50%);
+    width:min(360px, calc(100vw - 40px));
+    padding:20px 22px 18px;
+    text-align:center;
+  }
+  #teamcard.show{ display:block; animation: pop .16s ease-out; }
+  @keyframes pop{ from{ opacity:0; transform:translate(-50%,-46%) scale(.97); } to{ opacity:1; transform:translate(-50%,-50%) scale(1); } }
+  #teamcard h2{
+    margin:0 0 2px; font-size:11px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--dim); font-weight:600;
+  }
+  #teamcard .sub{ margin:0 0 14px; font-size:12px; color:#8ea0b3; }
+  #teamcard ul{ list-style:none; margin:0; padding:0; }
+  #teamcard li{
+    display:flex; align-items:center; gap:10px; justify-content:space-between;
+    padding:9px 12px; margin:6px 0; border-radius:9px;
+    background:rgba(255,255,255,.045);
+    border:1px solid rgba(255,255,255,.07);
+    font-size:13.5px; color:#e6eef7; text-align:left;
+  }
+  #teamcard li .name{ unicode-bidi: plaintext; }   /* Arabic names line up right, English left */
+  #teamcard li .num{
+    flex:0 0 auto; width:20px; height:20px; border-radius:50%;
+    display:grid; place-items:center; font:600 11px/1 ui-monospace, monospace;
+    color:#1a1006; background:var(--accent);
+  }
+  #teamcard .hint{ margin:12px 0 0; font-size:11px; color:var(--dim); direction:rtl; }
+
+  /* a soft vignette over the 3D view: pure decoration, it never blocks a click */
+  #vignette{
+    position:fixed; inset:0; pointer-events:none; z-index:1;
+    background: radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 45%, rgba(0,0,0,.42) 100%);
+  }
+
+  /* ---------- error -------------------------------------------------------- */
+  #err{
+    position:fixed; inset:0; display:none; place-items:center; z-index:5;
+    background:#0b0e13; color:#c9d4e0; text-align:center; padding:40px;
+    font-size:14px; line-height:1.7;
+  }
+  #err b{ color:#ff7a45; }
+</style>
+</head>
+<body>
+
+  <div id="vignette"></div>
+
+
+  <div id="controls" class="panel">
+    <div class="head" id="controls-toggle" role="button" tabindex="0" aria-expanded="false">
+      <b>Controls</b><span class="caret">&#9660;</span>
+    </div>
+    <div class="body" id="controls-body">
+      <div class="line"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><span>or arrow keys &mdash; move</span></div>
+      <div class="line"><kbd>Shift</kbd><span>run (2.5x speed)</span></div>
+      <div class="line"><kbd>drag</kbd><span>orbit the camera</span></div>
+      <div class="line"><kbd>wheel</kbd><span>zoom in / out</span></div>
+      <div class="line"><kbd>T</kbd><span>laser from both eyes (hold)</span></div>
+      <div class="line"><kbd>1</kbd><span>she dances</span></div>
+      <div class="line"><kbd>2</kbd><span>he sings on the stage</span></div>
+      <div class="line"><kbd>Y</kbd><span>team names</span></div>
+      <div class="line"><kbd>R</kbd><span>reset character and camera</span></div>
+    </div>
+  </div>
+
+
+
+  <div id="readout" class="panel">
+    <div class="row"><span class="k">POSITION</span><span class="v" id="v-pos">0.00 , 0.00</span></div>
+    <div class="row"><span class="k">FACING</span><span class="v"><span class="arrow" id="v-arrow">&#9650;</span> <span id="v-head">000&deg; N</span></span></div>
+    <div class="row"><span class="k">SPEED</span><span class="v" id="v-speed">0.00 m/s</span></div>
+    <div class="row"><span class="k">STATE</span><span class="v" id="v-state">idle</span></div>
+  </div>
+
+  <!-- the two buttons that show off the robot -->
+  <div id="actions">
+    <button id="speak" class="btn" type="button">
+      <span class="ico">&#128165;</span>
+      <span class="lbl">Laser</span>
+      <kbd>T</kbd>
+    </button>
+    <button id="dance" class="btn" type="button">
+      <span class="ico">&#128131;</span>
+      <span class="lbl">Dance</span>
+      <kbd>1</kbd>
+    </button>
+    <button id="sing" class="btn" type="button">
+      <span class="ico">&#127908;</span>
+      <span class="lbl">Sing</span>
+      <kbd>2</kbd>
+    </button>
+    <button id="team" class="btn" type="button">
+      <span class="ico">&#128101;</span>
+      <span class="lbl">Team</span>
+      <kbd>Y</kbd>
+    </button>
+  </div>
+
+  <!-- the card that the Team button opens -->
+  <div id="teamcard" class="panel">
+    <h2>Our team</h2>
+    <p class="sub" id="team-count">5 members</p>
+    <ul id="team-list"></ul>
+    <p class="hint">&#1604;&#1604;&#1578;&#1593;&#1583;&#1610;&#1604;: &#1575;&#1604;&#1571;&#1587;&#1605;&#1575;&#1569; &#1601;&#1610; &#1605;&#1589;&#1601;&#1608;&#1601;&#1577; CONFIG.team &#1583;&#1575;&#1582;&#1604; main.js</p>
+  </div>
+
+  <div id="err">
+    <div>
+      <b>WebGL did not start.</b><br>
+      Open this page in Chrome, Edge or Firefox, and make sure hardware acceleration is on.<br>
+      (Everything else about the project is fine - it is only the browser's 3D context that failed.)
+    </div>
+  </div>
+
+  <!-- the song, bundled with the project so the dance works offline -->
+  <audio id="song" src="dance-song.mp3" preload="auto"></audio>
+  <audio id="song-sing" src="song-singer.mp3" preload="auto"></audio>
+
+  <!-- the 3D library, then our own code -->
+  <script src="lib/three.min.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
