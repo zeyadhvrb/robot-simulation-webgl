@@ -2515,13 +2515,9 @@ const aboutList   = document.getElementById('about-list');
 function buildAboutCard() {
   aboutList.innerHTML = '';                       // empty the list, then fill it again
   const li   = document.createElement('li');
-  const num  = document.createElement('span');
   const text = document.createElement('span');
-  num.className = 'num';
-  num.textContent = '1';
   text.className = 'name';
   text.textContent = CONFIG.author;               // textContent, so a name can never inject HTML
-  li.appendChild(num);
   li.appendChild(text);
   aboutList.appendChild(li);
 }

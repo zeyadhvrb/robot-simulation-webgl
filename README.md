@@ -1,5 +1,7 @@
 # Robot in the browser (Three.js)
 
+Individual project, designed and written by me.
+
 **[Open the demo](https://zeyadhvrb.github.io/robot-simulation-webgl/)** - it runs in the browser with nothing to install.
 
 A 3D scene built with Three.js where a robot made of jointed parts walks, runs, fires a laser from its eyes, and shares the stage with a dancer and a singer. The heart of the project is hierarchical transforms: every part of the robot hangs off its parent joint, so moving a shoulder moves the arm with it.
